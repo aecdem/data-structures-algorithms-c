@@ -20,5 +20,13 @@ add_executable(tests_datastruct
 
 target_link_libraries(tests_datastruct PRIVATE datastruct GTest::gtest_main)
 
+
+add_executable(tests_algorithms
+    test_quicksort.cpp
+)
+
+target_link_libraries(tests_algorithms PRIVATE algorithms GTest::gtest_main)
+
 include(GoogleTest)
-gtest_discover_tests(tests_datastruct)
+gtest_discover_tests(tests_datastruct PROPERTIES LABELS datastruct)
+gtest_discover_tests(tests_algorithms PROPERTIES LABELS algorithms)

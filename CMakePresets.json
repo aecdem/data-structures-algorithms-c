@@ -32,6 +32,18 @@
 
         { "name": "release", "configurePreset": "release" }
 
+    ],
+
+    "testPresets": [
+
+        { "name": "debug", "configurePreset": "debug", 
+        "output": {"outputOnFailure": true}},
+
+        { "name": "algorithms", "configurePreset": "debug",
+           "output": {"outputOnFailure": true},
+        "filter": {"include": {"label": "algorithms"}} }
+
     ]
+
 
 }

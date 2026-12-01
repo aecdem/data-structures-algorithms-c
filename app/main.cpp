@@ -12,6 +12,8 @@
 #include <stddef.h>
 #include <time.h>
 #include <stdlib.h>
+#include "linear_search.h"
+#include "binary_search.h"
 
 void demo_datastract()
 {
@@ -173,7 +175,7 @@ void demo_datastract()
     map_destroy(stock);
 }
 
-void print_tab(int* t, size_t n, size_t limit)
+void print_tab(int* t, size_t n, size_t limit = 10)
 {
     if(n > limit) n = limit;
     printf("[");
@@ -184,30 +186,10 @@ void print_tab(int* t, size_t n, size_t limit)
     printf("]\n");
 }
 
-int main(int argc, char* argv[])
+void demo_sort_algo(size_t n = 100)
 {
-    
-    // int t[9] = {8, 2, 4, 7, 1, 3, 9, 6, 5};
-
-    // printf("Table before sort\n");
-    // print_tab(t, 9);
-    // printf("=================================\n");
-    // //QuickSort
-    //quicksort(t, 9);
-
-    // insertion_sort(t, 9);
-    // printf("Table after insertion sort\n");
-    // print_tab(t, 9);
-
+    printf("n gived is %ld\n", n);
     srand(time(NULL)); 
-
-    size_t n = 100;
-    if(argc > 1)
-    {
-        n = atol(argv[1]);
-        printf("n gived is %ld", n);
-        printf("\n");
-    }
 
     int *tab1 = (int*)(malloc(n * sizeof(int)));
     int *tab2 = (int*)(malloc(n * sizeof(int)));
@@ -248,5 +230,75 @@ int main(int argc, char* argv[])
 
     printf("Insertion sort takes %f second for n = %ld \n", seconds2, n);
 
+}
+
+void demo_linear_search()
+{
+    int t[9] = {8, 2, 4, 7, 1, 3, 9, 6, 5};
+
+    printf("Table: \n");
+    print_tab(t, 9);
+
+    printf("Is 3 on the table ? \n");
+    ptrdiff_t result = linear_search(t, 9, 3);
+    if(result < 0)
+    {
+        printf("3 is not on the table \n");
+    }
+    else {
+        printf("3 is on the table at position %ld \n", result);
+    }
+
+
+    printf("Is 10 on the table ? \n");
+    ptrdiff_t result1 = linear_search(t, 9, 10);
+    if(result1 < 0)
+    {
+        printf("10 is not on the table \n");
+    }
+    else {
+        printf("10 is on the table at position %ld \n", result1);
+    }
+}
+
+
+int main(int argc, char* argv[])
+{
+    
+    int t[9] = {8, 2, 4, 7, 1, 3, 9, 6, 5};
+
+    printf("Table: \n");
+    print_tab(t, 9);
+
+    quicksort(t, 9);
+
+    printf("Table after quicksort: \n");
+    print_tab(t, 9);
+
+    printf("Is 3 on the table ? \n");
+    ptrdiff_t result = binary_search(t, 9, 3);
+    if(result < 0)
+    {
+        printf("3 is not on the table \n");
+    }
+    else {
+        printf("3 is on the table at position %ld \n", result);
+    }
+
+
+    printf("Is 10 on the table ? \n");
+    ptrdiff_t result1 = binary_search(t, 9, 10);
+    if(result1 < 0)
+    {
+        printf("10 is not on the table \n");
+    }
+    else {
+        printf("10 is on the table at position %ld \n", result1);
+    }
+
+    // printf("Table after insertion sort\n");
+    // print_tab(t, 9);
+
+    
     return 0;
 }

@@ -26,6 +26,7 @@ add_executable(tests_algorithms
     test_insertion_sort.cpp
     test_binary_search.cpp
     test_linear_search.cpp
+    test_bst_search.cpp
 )
 
 target_link_libraries(tests_algorithms PRIVATE algorithms GTest::gtest_main)

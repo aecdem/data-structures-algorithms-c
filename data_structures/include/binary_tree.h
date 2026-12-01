@@ -1,19 +1,26 @@
 #pragma once
-struct BTNode
+#include <stdbool.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef struct BTNode
 {
     int value;
-    BTNode* left;
-    BTNode* right;
-};
+    struct BTNode* left;
+    struct BTNode* right;
+} BTNode;
 
-struct BinaryTree
+typedef struct BinaryTree
 {
     BTNode* root;
     int size;
-};
+} BinaryTree;
 
-BinaryTree* bt_create();
+BinaryTree* bt_create(void);
 void bt_destroy(BinaryTree* tree);
+
 
 bool bt_insert(BinaryTree* tree, int value);
 bool bt_contains(const BinaryTree* tree, int value);
@@ -32,3 +39,7 @@ int bt_preorder(const BinaryTree* tree, int* out, int capacity);
 int bt_postorder(const BinaryTree* tree, int* out, int capacity);
 
 void bt_print_inorder(const BinaryTree* tree);
+
+#ifdef __cplusplus
+}
+#endif

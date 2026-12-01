@@ -15,6 +15,10 @@
 #include "linear_search.h"
 #include "binary_search.h"
 
+
+static const int NB_SEARCH = 500;
+
+
 void demo_datastract()
 {
     std::cout << "======= Linked list: tasks =======\n";
@@ -262,43 +266,119 @@ void demo_linear_search()
 }
 
 
+static double elapsed_ms(timespec start, timespec end)
+{
+    return (end.tv_sec - start.tv_sec) * 1e3
+         + (end.tv_nsec - start.tv_nsec) / 1e6;
+}
+
+static double time_searches(int *t, size_t n, const int *targets,
+                            bool binary, int *found)
+{
+    timespec start, end;
+    int count = 0;
+
+    clock_gettime(CLOCK_MONOTONIC, &start);
+    for (int k = 0; k < NB_SEARCH; k++) {
+        ptrdiff_t r = binary ? binary_search(t, n, targets[k])
+                             : linear_search(t, n, targets[k]);
+        if (r != -1)
+            count++;
+    }
+    clock_gettime(CLOCK_MONOTONIC, &end);
+
+    *found = count;
+    return elapsed_ms(start, end);
+}
+
+
+static void bench_search(size_t n)
+{
+    int *t = (int *)malloc(n * sizeof(int));
+    if (t == NULL) {
+        fprintf(stderr, "malloc failed for n = %zu\n", n);
+        return;
+    }
+
+    // Valeurs paires uniquement : 0, 2, 4, ..., 2n-2
+    for (size_t i = 0; i < n; i++)
+        t[i] = 2 * (rand() % (int)n);
+    quicksort(t, n);                       // hors chrono
+
+    // Cibles présentes (une case du tableau) et absentes (impaires)
+    int present[NB_SEARCH], absent[NB_SEARCH];
+    for (int k = 0; k < NB_SEARCH; k++) {
+        present[k] = t[rand() % n];
+        absent[k]  = 2 * (rand() % (int)n) + 1;
+    }
+
+    int f_lp, f_la, f_bp, f_ba;
+    double lin_pres = time_searches(t, n, present, false, &f_lp);
+    double lin_abs  = time_searches(t, n, absent,  false, &f_la);
+    double bin_pres = time_searches(t, n, present, true,  &f_bp);
+    double bin_abs  = time_searches(t, n, absent,  true,  &f_ba);
+
+    double ratio = (bin_abs > 0) ? lin_abs / bin_abs : 0;
+
+    printf("%-9zu %12.3f %12.3f %12.4f %12.4f %10.0f   found %d/%d/%d/%d\n",
+           n, lin_pres, lin_abs, bin_pres, bin_abs, ratio,
+           f_lp, f_la, f_bp, f_ba);
+
+    free(t);
+}
+
+
+
 int main(int argc, char* argv[])
 {
     
-    int t[9] = {8, 2, 4, 7, 1, 3, 9, 6, 5};
+    // int t[9] = {8, 2, 4, 7, 1, 3, 9, 6, 5};
 
-    printf("Table: \n");
-    print_tab(t, 9);
+    // printf("Table: \n");
+    // print_tab(t, 9);
 
-    quicksort(t, 9);
+    // quicksort(t, 9);
 
-    printf("Table after quicksort: \n");
-    print_tab(t, 9);
+    // printf("Table after quicksort: \n");
+    // print_tab(t, 9);
 
-    printf("Is 3 on the table ? \n");
-    ptrdiff_t result = binary_search(t, 9, 3);
-    if(result < 0)
-    {
-        printf("3 is not on the table \n");
-    }
-    else {
-        printf("3 is on the table at position %ld \n", result);
-    }
+    // printf("Is 3 on the table ? \n");
+    // ptrdiff_t result = binary_search(t, 9, 3);
+    // if(result < 0)
+    // {
+    //     printf("3 is not on the table \n");
+    // }
+    // else {
+    //     printf("3 is on the table at position %ld \n", result);
+    // }
 
 
-    printf("Is 10 on the table ? \n");
-    ptrdiff_t result1 = binary_search(t, 9, 10);
-    if(result1 < 0)
-    {
-        printf("10 is not on the table \n");
-    }
-    else {
-        printf("10 is on the table at position %ld \n", result1);
-    }
+    // printf("Is 10 on the table ? \n");
+    // ptrdiff_t result1 = binary_search(t, 9, 10);
+    // if(result1 < 0)
+    // {
+    //     printf("10 is not on the table \n");
+    // }
+    // else {
+    //     printf("10 is on the table at position %ld \n", result1);
+    // }
 
     // printf("Table after insertion sort\n");
     // print_tab(t, 9);
 
     
+
+    srand(42);   // graine fixe : mêmes tableaux à chaque exécution
+
+    const size_t sizes[] = {100, 1000, 10000, 100000, 1000000};
+
+    printf("%d recherches par serie, temps totaux en ms\n", NB_SEARCH);
+    printf("%-9s %12s %12s %12s %12s %10s\n",
+           "N", "lin_pres", "lin_abs", "bin_pres", "bin_abs", "ratio_abs");
+
+    for (size_t n : sizes)
+        bench_search(n);
+
+
     return 0;
 }

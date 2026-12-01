@@ -10,6 +10,8 @@
 #include "quicksort.h"
 #include "insertion_sort.h"
 #include <stddef.h>
+#include <time.h>
+#include <stdlib.h>
 
 void demo_datastract()
 {
@@ -171,8 +173,9 @@ void demo_datastract()
     map_destroy(stock);
 }
 
-void print_tab(int* t, size_t n)
+void print_tab(int* t, size_t n, size_t limit)
 {
+    if(n > limit) n = limit;
     printf("[");
     for(size_t i = 0; i < n; i++)
     {
@@ -180,20 +183,70 @@ void print_tab(int* t, size_t n)
     }
     printf("]\n");
 }
-int main()
+
+int main(int argc, char* argv[])
 {
     
-    int t[9] = {8, 2, 4, 7, 1, 3, 9, 6, 5};
+    // int t[9] = {8, 2, 4, 7, 1, 3, 9, 6, 5};
 
-    printf("Table before sort\n");
-    print_tab(t, 9);
-    printf("=================================\n");
-    //QuickSort
+    // printf("Table before sort\n");
+    // print_tab(t, 9);
+    // printf("=================================\n");
+    // //QuickSort
     //quicksort(t, 9);
 
-    insertion_sort(t, 9);
-    printf("Table after insertion sort\n");
-    print_tab(t, 9);
+    // insertion_sort(t, 9);
+    // printf("Table after insertion sort\n");
+    // print_tab(t, 9);
+
+    srand(time(NULL)); 
+
+    size_t n = 100;
+    if(argc > 1)
+    {
+        n = atol(argv[1]);
+        printf("n gived is %ld", n);
+        printf("\n");
+    }
+
+    int *tab1 = (int*)(malloc(n * sizeof(int)));
+    int *tab2 = (int*)(malloc(n * sizeof(int)));
+
+    for(size_t i = 0; i < n; i++)
+    {
+        int tmp = rand();
+        tab1[i] = tmp;
+        tab2[i] = tmp;
+    }
+
+    //     double seconds1 = 0;
+    // for(int k = 0; k < 10; k++)
+    // {
+    //     timespec start1, end1;
+    //     clock_gettime(CLOCK_MONOTONIC, &start1);
+    //     quicksort(tab1, n);
+    //     clock_gettime(CLOCK_MONOTONIC, &end1);
+    //     seconds1 += (end1.tv_sec - start1.tv_sec) + (end1.tv_nsec - start1.tv_nsec) / 1e9;
+    // }
+
+    timespec start1, end1;
+    clock_gettime(CLOCK_MONOTONIC, &start1);
+    quicksort(tab1, n);
+    clock_gettime(CLOCK_MONOTONIC, &end1);
+
+    double seconds = (end1.tv_sec - start1.tv_sec) + (end1.tv_nsec - start1.tv_nsec) / 1e9;
+
+    printf("QuickSort takes %f second for n = %ld \n", seconds, n);
+
+
+    timespec start2, end2;
+    clock_gettime(CLOCK_MONOTONIC, &start2);
+    insertion_sort(tab2, n);
+    clock_gettime(CLOCK_MONOTONIC, &end2);
+
+    double seconds2 = (end2.tv_sec - start2.tv_sec) + (end2.tv_nsec - start2.tv_nsec) / 1e9;
+
+    printf("Insertion sort takes %f second for n = %ld \n", seconds2, n);
 
     return 0;
 }

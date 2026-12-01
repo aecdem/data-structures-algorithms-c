@@ -8,6 +8,7 @@
 #include "binary_tree.h"
 #include "map.h"
 #include "quicksort.h"
+#include "insertion_sort.h"
 #include <stddef.h>
 
 void demo_datastract()
@@ -188,10 +189,10 @@ int main()
     print_tab(t, 9);
     printf("=================================\n");
     //QuickSort
+    //quicksort(t, 9);
 
-    quicksort(t, 9);
-
-    printf("Table after quicksort\n");
+    insertion_sort(t, 9);
+    printf("Table after insertion sort\n");
     print_tab(t, 9);
 
     return 0;
